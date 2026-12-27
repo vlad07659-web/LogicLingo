@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#131f24" />
+  <title>ЛогикЛинго</title>
+  <style>
+    :root {
+      --bg: #131f24;
+      --card: #1a2a31;
+      --border: #2c414a;
+      --text: #f1f7f9;
+      --muted: #8ea3ad;
+      --green: #58cc02;
+      --green-d: #46a302;
+      --blue: #1cb0f6;
+      --blue-d: #1899d6;
+      --purple: #ce82ff;
+      --purple-d: #a560e8;
+      --red: #ff4b4b;
+      --red-d: #d93838;
+      --gold: #ffc800;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation;
+    }
+
+    input, button {
+      font-size: 16px; /* Запрещает авто-зум при фокусе */
+      font-family: inherit;
+    }
+
+    /* ЭКРАН ЗАГРУЗКИ (SPLASH) */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1f343d 0%, #131f24 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #1cb0f6, #58cc02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      box-shadow: 0 12px 32px rgba(28, 176, 246, 0.35);
+      animation: float 1.8s ease-in-out infinite;
+    }
+    .splash-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 18px;
+      letter-spacing: 0.5px;
+    }
+    .splash-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .loader-bar {
+      width: 190px;
+      height: 8px;
+      background: #23363f;
+      border-radius: 999px;
+      margin-top: 26px;
+      overflow: hidden;
+    }
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1cb0f6, #58cc02);
+      border-radius: 999px;
+      animation: loadProgress 1.35s ease forwards;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      65% { width: 78%; }
+      100% { width: 100%; }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ШАПКА */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(19, 31, 36, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-bottom: 4px solid #10191e;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    /* ГЛАВНЫЙ ЭКРАН — ТРОПИНКА КАК В DUOLINGO */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+    }
+    .unit-banner {
+      background: linear-gradient(135deg, #58cc02, #3fae00);
+      border-radius: 18px;
+      padding: 16px 18px;
+      border-bottom: 5px solid var(--green-d);
+      margin-bottom: 28px;
+      animation: popIn 0.35s ease;
+    }
+    .unit-banner h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .unit-banner p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    .path {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 8px 0 24px;
+    }
+    .node-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+    .node-wrap.left { transform: translateX(-52px); }
+    .node-wrap.right { transform: translateX(52px); }
+
+    .start-bubble {
+      background: #fff;
+      color: #131f24;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+      animation: bounce 1.3s ease-in-out infinite;
+    }
+    .node-btn {
+      width: 74px;
+      height: 70px;
+      border-radius: 50%;
+      border: none;
+      font-size: 28px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+      position: relative;
+    }
+    .node-btn:active {
+      transform: translateY(5px);
+    }
+    .node-btn.done {
+      background: var(--gold);
+      box-shadow: 0 7px 0 #d1a300;
+    }
+    .node-btn.active {
+      background: var(--green);
+      box-shadow: 0 7px 0 var(--green-d);
+    }
+    .node-btn.infinite {
+      background: linear-gradient(135deg, #ce82ff, #9b4dff);
+      box-shadow: 0 7px 0 #7b2fd6;
+    }
+    .node-label {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      max-width: 140px;
+    }
+
+    /* ЭКРАН УРОКА */
+    #lessonScreen {
+      display: none;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 16px 110px;
+      animation: popIn 0.25s ease;
+    }
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 14px;
+      background: #24363e;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .lesson-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+    .expr-box {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--blue);
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-bottom: 4px solid #10191e;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .opt-btn.selected {
+      border-color: var(--blue);
+      background: rgba(28, 176, 246, 0.14);
+    }
+
+    /* ТАБЛИЦА ИСТИННОСТИ (СВОБОДНАЯ) */
+    .table-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+    table {
+      border-collapse: separate;
+      border-spacing: 4px;
+      width: max-content;
+      min-width: 100%;
+    }
+    th, td {
+      text-align: center;
+      padding: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      background: #17252b;
+      z-index: 2;
+      min-width: 34px;
+      border-radius: 6px;
+    }
+    .col-input {
+      width: 118px;
+      background: #101b20;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .cell-btn {
+      width: 44px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #101b20;
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cell-btn.one {
+      background: rgba(28, 176, 246, 0.22);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .cell-btn.err {
+      border-color: var(--red);
+      background: rgba(255, 75, 75, 0.25);
+    }
+
+    .kbd {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .kbd button {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* КНОПКИ */
+    .btn-primary {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-bottom: 5px solid var(--green-d);
+      border-radius: 16px;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .btn-primary:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .btn-blue {
+      width: 100%;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-bottom: 4px solid var(--blue-d);
+      border-radius: 14px;
+      padding: 11px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    /* НИЖНЯЯ ПАНЕЛЬ (ВКЛЮЧАЯ КНОПКУ СОЗДАТЕЛЯ) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(19, 31, 36, 0.96);
+      border-top: 2px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 40;
+    }
+    .nav-btn {
+      flex: 1;
+      max-width: 220px;
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* МОДАЛКА СОЗДАТЕЛЯ */
+    #modalOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .modal-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      animation: popIn 0.25s ease;
+    }
+    .creator-name {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 10px 0 6px;
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      display: none;
+    }
+    .feedback.ok { display: block; background: rgba(88, 204, 2, 0.2); border: 2px solid var(--green); }
+    .feedback.bad { display: block; background: rgba(255, 75, 75, 0.2); border: 2px solid var(--red); }
+  </style>
+</head>
+<body>
+
+  <!-- ЭКРАН ЗАГРУЗКИ -->
+  <div id="splash">
+    <div class="splash-logo">⚡</div>
+    <div class="splash-title">ЛогикЛинго</div>
+    <div class="splash-sub">Таблицы истинности и логические схемы</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <!-- ШАПКА -->
+  <div class="topbar">
+    <div class="brand">⚡ ЛогикЛинго</div>
+    <div class="stats">
+      <div class="pill">🔥 <span id="streakEl">0</span></div>
+      <div class="pill">⭐ <span id="xpEl">0</span></div>
+      <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+    </div>
+  </div>
+
+  <!-- ГЛАВНАЯ КАРТА УРОВНЕЙ -->
+  <div id="homeScreen" class="container">
+    <div class="unit-banner">
+      <h2>Раздел 1 • Логика</h2>
+      <p>Пройди обучение с нуля и выйди в бесконечный режим</p>
+    </div>
+    <div class="path" id="pathEl"></div>
+  </div>
+
+  <!-- ЭКРАН УРОКА -->
+  <div id="lessonScreen">
+    <div class="progress-row">
+      <button class="icon-btn" id="exitBtn">✕</button>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div id="lessonBody"></div>
+    <div class="feedback" id="feedbackEl"></div>
+  </div>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ -->
+  <div class="bottom-nav" id="bottomNav">
+    <button class="nav-btn" onclick="goHome()">🗺️ Уровни</button>
+    <button class="nav-btn" onclick="openCreator()">👤 Создатель приложения</button>
+  </div>
+
+  <!-- ОКНО «СОЗДАТЕЛЬ ПРИЛОЖЕНИЯ» -->
+  <div id="modalOverlay" onclick="closeCreator(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="font-size:44px">👨‍💻</div>
+      <div style="font-size:13px; color:var(--muted); margin-top:6px;">Создатель приложения</div>
+      <div class="creator-name">Ивойлов Владислав</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:18px;">Тренажёр по архитектуре ЭВМ и булевой алгебре</div>
+      <button class="btn-primary" onclick="closeCreator()">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+
+  <script>
+    // === ЗВУКИ (Web Audio API) ===
+    let soundOn = localStorage.getItem('ll_sound') !== '0';
+    let audioCtx = null;
+    function tone(freq, dur = 0.1, type = 'sine', vol = 0.12) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.value = vol;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    const playClick = () => tone(520, 0.05, 'triangle', 0.08);
+    const playOk = () => { tone(523, 0.09); setTimeout(() => tone(659, 0.12), 80); };
+    const playBad = () => { tone(210, 0.15, 'sawtooth', 0.09); };
+    const playWin = () => { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.12),i*90)); };
+
+    // === ПРОГРЕСС ===
+    let xp = Number(localStorage.getItem('ll_xp') || 0);
+    let streak = Number(localStorage.getItem('ll_streak') || 0);
+    let done = JSON.parse(localStorage.getItem('ll_done') || '[]');
+
+    const lessons = [
+      { id: 1, title: 'Отрицание ¬ (НЕ)', icon: '¬', pos: 'center', q: 'Если A = 1, чему равно ¬A?', opts: ['0', '1'], ans: 0 },
+      { id: 2, title: 'И & (Жадина)', icon: '&', pos: 'left', q: 'Чему равно 1 & 0?', opts: ['0', '1'], ans: 0 },
+      { id: 3, title: 'ИЛИ ∨ (Добрая)', icon: '∨', pos: 'right', q: 'Чему равно 1 ∨ 0?', opts: ['0', '1'], ans: 1 },
+      { id: 4, title: 'Приоритет (ловушка)', icon: '!', pos: 'center', q: 'Какое действие выполняется ПЕРВЫМ в A ∨ B & ¬C?', opts: ['¬C (отрицание)', 'A ∨ B (ИЛИ)', 'B & C (И)'], ans: 0 },
+      { id: 5, title: 'Первая схема', icon: '⚡', pos: 'left', q: 'Какой элемент обозначается кружком на выходе (▷○)?', opts: ['НЕ (инвертор)', 'И (AND)', 'ИЛИ (OR)'], ans: 0 },
+      { id: 'inf', title: 'Бесконечный режим', icon: '∞', pos: 'center', infinite: true }
+    ];
+
+    function updateHeader() {
+      document.getElementById('xpEl').textContent = xp;
+      document.getElementById('streakEl').textContent = streak;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    }
+
+    function renderPath() {
+      const pathEl = document.getElementById('pathEl');
+      pathEl.innerHTML = '';
+      lessons.forEach((l, idx) => {
+        const isDone = done.includes(l.id);
+        const isFirstTodo = !isDone && !l.infinite && (idx === 0 || done.includes(lessons[idx - 1].id));
+        const wrap = document.createElement('div');
+        wrap.className = `node-wrap ${l.pos}`;
+        wrap.innerHTML = `
+          ${isFirstTodo ? '<div class="start-bubble">НАЧАТЬ</div>' : ''}
+          <button class="node-btn ${l.infinite ? 'infinite' : (isDone ? 'done' : 'active')}">${isDone ? '✓' : l.icon}</button>
+          <div class="node-label">${l.title}</div>
+        `;
+        wrap.querySelector('button').onclick = () => {
+          playClick();
+          l.infinite ? startInfinite() : startQuiz(l);
+        };
+        pathEl.appendChild(wrap);
+      });
+    }
+
+    function goHome() {
+      playClick();
+      document.getElementById('lessonScreen').style.display = 'none';
+      document.getElementById('homeScreen').style.display = 'block';
+      document.getElementById('bottomNav').style.display = 'flex';
+      renderPath();
+    }
+
+    function openCreator() {
+      playClick();
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+    function closeCreator() {
+      playClick();
+      document.getElementById('modalOverlay').style.display = 'none';
+    }
+
+    // === ОБЫЧНЫЙ УРОК ===
+    function startQuiz(l) {
+      document.getElementById('homeScreen').style.display = 'none';
+      document.getElementById('bottomNav').style.display = 'none';
+      document.getElementById('lessonScreen').style.display = 'block';
+      document.getElementById('progressFill').style.width = '35%';
+      const fb = document.getElementById('feedbackEl');
+      fb.className = 'feedback'; fb.textContent = '';
+
+      let chosen = -1;
+      const body = document.getElementById('lessonBody');
+      body.innerHTML = `
+        <h2 class="lesson-title">${l.title}</h2>
+        <div class="expr-box">${l.q}</div>
+        <div id="opts"></div>
+        <button class="btn-primary" id="checkBtn">ПРОВЕРИТЬ</button>
+      `;
+      l.opts.forEach((o, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = o;
+        b.onclick = () => {
+          playClick();
+          chosen = i;
+          body.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('selected'));
+          b.classList.add('selected');
+        };
+        document.getElementById('opts').appendChild(b);
+      });
+
+      document.getElementById('checkBtn').onclick = () => {
+        if (chosen === -1) return;
+        if (chosen === l.ans) {
+          playWin();
+          document.getElementById('progressFill').style.width = '100%';
+          fb.className = 'feedback ok';
+          fb.textContent = 'Отлично! +15 XP';
+          if (!done.includes(l.id)) { done.push(l.id); localStorage.setItem('ll_done', JSON.stringify(done)); }
+          xp += 15; streak += 1;
+          localStorage.setItem('ll_xp', xp); localStorage.setItem('ll_streak', streak);
+          updateHeader();
+          setTimeout(goHome, 900);
+        } else {
+          playBad();
+          fb.className = 'feedback bad';
+          fb.textContent = 'Неверно — вспомни порядок: ¬ → ( ) → & → ∨';
+        }
+      };
+    }
+
+    // === ПАРСЕР ЛОГИЧЕСКИХ ВЫРАЖЕНИЙ ===
+    function evalExpr(expr, env) {
+      let s = expr.toUpperCase()
+        .replace(/\s+/g, '')
+        .replace(/¬|!|~/g, '!')
+        .replace(/∨|\+|\|/g, '|')
+        .replace(/&|\*|\^/g, '&')
+        .replace(/[A-C]/g, ch => env[ch]);
+      if (/[^01!&|()]/.test(s)) return null;
+      let i = 0;
+      const peek = () => s[i];
+      const eat = () => s[i++];
+      function parseOr() {
+        let v = parseAnd();
+        while (peek() === '|') { eat(); v = (v | parseAnd()); }
+        return v;
+      }
+      function parseAnd() {
+        let v = parseNot();
+        while (peek() === '&') { eat(); v = (v & parseNot()); }
+        return v;
+      }
+      function parseNot() {
+        if (peek() === '!') { eat(); return parseNot() ? 0 : 1; }
+        if (peek() === '(') {
+          eat();
+          const v = parseOr();
+          if (eat() !== ')') throw new Error('paren');
+          return v;
+        }
+        const ch = eat();
+        if (ch === '0' || ch === '1') return Number(ch);
+        throw new Error('tok');
+      }
+      try {
+        const res = parseOr();
+        return i === s.length ? res : null;
+      } catch (e) { return null; }
+    }
+
+    // === БЕСКОНЕЧНЫЙ РЕЖИМ (СВОБОДНАЯ ТАБЛИЦА) ===
+    const pool = ['¬(A∨B)&C', 'A∨B&¬C', '(A∨¬B)&C', '¬A&(B∨C)', '¬(A&B)∨C'];
+    let infExpr = '', infCols = [], focusedCol = 0;
+
+    function startInfinite() {
+      infExpr = pool[Math.floor(Math.random() * pool.length)];
+      infCols = [{ title: '', vals: Array(8).fill(0) }];
+      focusedCol = 0;
+      document.getElementById('homeScreen').style.display = 'none';
+      document.getElementById('bottomNav').style.display = 'none';
+      document.getElementById('lessonScreen').style.display = 'block';
+      document.getElementById('progressFill').style.width = '50%';
+      renderInfinite();
+    }
+
+    function renderInfinite(errSet = new Set()) {
+      const prev = document.getElementById('tScroll');
+      const savedScroll = prev ? prev.scrollLeft : 0;
+
+      const rows = [];
+      for (let a = 0; a <= 1; a++)
+        for (let b = 0; b <= 1; b++)
+          for (let c = 0; c <= 1; c++) rows.push({ A: a, B: b, C: c });
+
+      const body = document.getElementById('lessonBody');
+      body.innerHTML = `
+        <h2 class="lesson-title">♾️ Таблица с нуля</h2>
+        <div class="expr-box">${infExpr}</div>
+        <div class="kbd">
+          ${['A','B','C','¬','&','∨','(',')'].map(k=>`<button onclick="insSym('${k}')">${k}</button>`).join('')}
+          <button onclick="insSym('BS')">⌫</button>
+        </div>
+        <button class="btn-blue" onclick="addCol()">+ Добавить столбец</button>
+        <div class="table-scroll" id="tScroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="sticky-col">A</th>
+                <th class="sticky-col" style="left:38px">B</th>
+                <th class="sticky-col" style="left:76px">C</th>
+                ${infCols.map((col, ci) => `
+                  <th>
+                    <input class="col-input" value="${col.title}" placeholder="Действие" onfocus="focusedCol=${ci}" oninput="infCols[${ci}].title=this.value" />
+                  </th>
+                `).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, ri) => `
+                <tr>
+                  <td class="sticky-col">${r.A}</td>
+                  <td class="sticky-col" style="left:38px">${r.B}</td>
+                  <td class="sticky-col" style="left:76px">${r.C}</td>
+                  ${infCols.map((col, ci) => `
+                    <td>
+                      <button class="cell-btn ${col.vals[ri] ? 'one' : ''} ${errSet.has(ci+'_'+ri) ? 'err' : ''}"
+                        onclick="toggleCell(${ci},${ri})">${col.vals[ri]}</button>
+                    </td>
+                  `).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <button class="btn-primary" onclick="checkInf()">ПРОВЕРИТЬ ТАБЛИЦУ</button>
+      `;
+
+      const sc = document.getElementById('tScroll');
+      if (sc) sc.scrollLeft = savedScroll;
+    }
+
+    function addCol() {
+      playClick();
+      infCols.push({ title: '', vals: Array(8).fill(0) });
+      focusedCol = infCols.length - 1;
+      renderInfinite();
+      const sc = document.getElementById('tScroll');
+      if (sc) sc.scrollTo({ left: sc.scrollWidth, behavior: 'smooth' });
+    }
+
+    function insSym(k) {
+      playClick();
+      const col = infCols[focusedCol];
+      if (!col) return;
+      col.title = k === 'BS' ? col.title.slice(0, -1) : col.title + k;
+      renderInfinite();
+    }
+
+    function toggleCell(ci, ri) {
+      playClick();
+      infCols[ci].vals[ri] = infCols[ci].vals[ri] ? 0 : 1;
+      renderInfinite();
+    }
+
+    function checkInf() {
+      const fb = document.getElementById('feedbackEl');
+      const errs = new Set();
+      const rows = [];
+      for (let a = 0; a <= 1; a++)
+        for (let b = 0; b <= 1; b++)
+          for (let c = 0; c <= 1; c++) rows.push({ A: a, B: b, C: c });
+
+      let hasTarget = false;
+      infCols.forEach((col, ci) => {
+        if (!col.title.trim()) return;
+        const okMatch = rows.every((r, ri) => evalExpr(col.title, r) === evalExpr(infExpr, r));
+        if (okMatch) hasTarget = true;
+        rows.forEach((r, ri) => {
+          const exp = evalExpr(col.title, r);
+          if (exp === null || col.vals[ri] !== exp) errs.add(ci + '_' + ri);
+        });
+      });
+
+      if (!errs.size && hasTarget) {
+        playWin();
+        xp += 25; streak += 1;
+        localStorage.setItem('ll_xp', xp); localStorage.setItem('ll_streak', streak);
+        updateHeader();
+        fb.className = 'feedback ok';
+        fb.textContent = 'Идеально! +25 XP — загружаю следующую задачу…';
+        setTimeout(startInfinite, 1100);
+      } else {
+        playBad();
+        fb.className = 'feedback bad';
+        fb.textContent = !hasTarget
+          ? 'Добавь итоговый столбец для выражения: ' + infExpr
+          : 'Есть ошибки в клетках, выделенных красным.';
+        renderInfinite(errs);
+      }
+    }
+
+    // === ИНИЦИАЛИЗАЦИЯ ===
+    document.getElementById('exitBtn').onclick = goHome;
+    document.getElementById('soundBtn').onclick = () => {
+      soundOn = !soundOn;
+      localStorage.setItem('ll_sound', soundOn ? '1' : '0');
+      updateHeader();
+      playClick();
+    };
+
+    updateHeader();
+    renderPath();
+    setTimeout(() => document.getElementById('splash').classList.add('hide'), 1450);
+  </script>
+</body>
+</html>
