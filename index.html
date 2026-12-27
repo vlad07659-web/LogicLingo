@@ -93,6 +93,87 @@
     @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
     @keyframes popIn { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
+    /* ОВЕРЛЕЙ «МОЛОДЕЦ!» + КОНФЕТТИ */
+    #winOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(10, 20, 24, 0.78);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 20px;
+    }
+    #winOverlay.show {
+      display: flex;
+      animation: fadeBg 0.25s ease;
+    }
+    @keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+    .win-card {
+      background: linear-gradient(160deg, #1f353f, #15252b);
+      border: 3px solid var(--green);
+      box-shadow: 0 0 40px rgba(88, 204, 2, 0.45);
+      border-radius: 26px;
+      padding: 28px 24px;
+      text-align: center;
+      max-width: 340px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+      animation: winPop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    @keyframes winPop {
+      0% { opacity: 0; transform: scale(0.5) rotate(-6deg); }
+      70% { transform: scale(1.06) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    .win-emoji {
+      font-size: 64px;
+      line-height: 1;
+      animation: float 1.2s ease-in-out infinite;
+    }
+    .win-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--green);
+      margin: 12px 0 6px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 4px 16px rgba(88, 204, 2, 0.4);
+    }
+    .win-sub {
+      font-size: 15px;
+      color: var(--text);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .win-xp {
+      display: inline-block;
+      background: rgba(255, 200, 0, 0.18);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 18px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 16px;
+      top: -20px;
+      border-radius: 3px;
+      z-index: 1;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
     /* ШАПКА С БЕЗОПАСНЫМ ОТСТУПОМ ОТ СТРОКИ УВЕДОМЛЕНИЙ */
     .topbar {
       position: sticky;
@@ -165,9 +246,20 @@
       padding: 14px 16px calc(120px + env(safe-area-inset-bottom));
       animation: popIn 0.25s ease;
     }
-    .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .progress-track { flex: 1; height: 14px; background: #24363e; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: var(--green); border-radius: 999px; transition: width 0.3s ease; }
+    .progress-fill { height: 100%; width: 0%; background: var(--green); border-radius: 999px; transition: width 0.35s ease; }
+    .stage-badge {
+      display: inline-block;
+      background: rgba(206, 130, 255, 0.18);
+      border: 2px solid var(--purple);
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
     .lesson-title { font-size: 20px; font-weight: 800; margin: 0 0 12px; }
     .expr-box {
       background: var(--card); border: 2px solid var(--border); border-radius: 16px;
@@ -302,12 +394,6 @@
       border-radius: 14px; padding: 11px; font-weight: 800;
       margin-bottom: 10px; cursor: pointer;
     }
-    .btn-red {
-      width: 100%; background: var(--red); color: #fff;
-      border: none; border-bottom: 4px solid var(--red-d);
-      border-radius: 14px; padding: 10px; font-weight: 800;
-      margin-bottom: 10px; cursor: pointer;
-    }
 
     /* НИЖНЯЯ ПАНЕЛЬ С БЕЗОПАСНЫМ ОТСТУПОМ */
     .bottom-nav {
@@ -357,6 +443,17 @@
     <div class="loader-bar"><div class="loader-fill"></div></div>
   </div>
 
+  <!-- ОВЕРЛЕЙ «МОЛОДЕЦ!» С КОНФЕТТИ -->
+  <div id="winOverlay">
+    <div class="win-card">
+      <div class="win-emoji">🏆</div>
+      <div class="win-title" id="winTitle">МОЛОДЕЦ!</div>
+      <div class="win-sub" id="winSub">Таблица и схема собраны идеально!</div>
+      <div class="win-xp" id="winXp">+50 XP</div>
+      <button class="btn-primary" id="winNextBtn">ДАЛЬШЕ</button>
+    </div>
+  </div>
+
   <!-- ШАПКА -->
   <div class="topbar">
     <div class="brand">⚡ ЛогикЛинго</div>
@@ -390,8 +487,10 @@
   <div id="circuitScreen">
     <div class="progress-row">
       <button class="icon-btn" onclick="goHome()">✕</button>
-      <div style="font-weight:800; font-size:16px;">🔌 Конструктор схем</div>
+      <div class="progress-track" id="circuitProgTrack" style="display:none;"><div class="progress-fill" id="circuitProgFill" style="width:75%"></div></div>
+      <div id="circuitHeaderLabel" style="font-weight:800; font-size:16px;">🔌 Конструктор схем</div>
     </div>
+    <div id="circuitStageBadge"></div>
     <div class="expr-box" id="circuitTarget">Цель: F = A & B</div>
     <div class="sim-row">
       <button class="sim-btn" id="simA" onclick="toggleSim('A')">A = 0</button>
@@ -411,14 +510,14 @@
       <svg class="wire-svg" id="wireSvg"></svg>
     </div>
     <button class="btn-primary" onclick="checkCircuit()">ПРОВЕРИТЬ СХЕМУ</button>
-    <button class="btn-blue" onclick="nextCircuitTask()">Другая схема</button>
+    <button class="btn-blue" id="nextCircuitBtn" onclick="nextCircuitTask()">Другая схема</button>
     <div class="feedback" id="circuitFeedback"></div>
   </div>
 
   <!-- НИЖНЯЯ ПАНЕЛЬ -->
   <div class="bottom-nav" id="bottomNav">
     <button class="nav-btn" onclick="goHome()">🗺️ Уровни</button>
-    <button class="nav-btn" onclick="openCircuit()">🔌 Схемы</button>
+    <button class="nav-btn" onclick="openCircuit(false)">🔌 Схемы</button>
     <button class="nav-btn" onclick="openCreator()">👤 Создатель</button>
   </div>
 
@@ -449,7 +548,46 @@
     }
     const playClick = () => tone(520, 0.05, 'triangle', 0.08);
     const playBad = () => tone(210, 0.15, 'sawtooth', 0.09);
-    const playWin = () => [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.12),i*90));
+    const playStep = () => [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.11, 'sine', 0.12), i * 80));
+    const playFanfare = () => {
+      const notes = [
+        [523, 0, 0.11], [659, 90, 0.11], [784, 180, 0.11],
+        [1046, 280, 0.22], [784, 480, 0.1], [1046, 590, 0.35]
+      ];
+      notes.forEach(([f, d, len]) => setTimeout(() => tone(f, len, 'triangle', 0.16), d));
+    };
+
+    // === ЭФФЕКТ «МОЛОДЕЦ!» + КОНФЕТТИ ===
+    let winCallback = null;
+    function showCelebration(title, sub, xpText, btnText, cb) {
+      playFanfare();
+      const ov = document.getElementById('winOverlay');
+      document.getElementById('winTitle').textContent = title;
+      document.getElementById('winSub').textContent = sub;
+      document.getElementById('winXp').textContent = xpText;
+      document.getElementById('winNextBtn').textContent = btnText;
+      winCallback = cb;
+
+      ov.querySelectorAll('.confetti').forEach(c => c.remove());
+      const colors = ['#58cc02', '#1cb0f6', '#ffc800', '#ce82ff', '#ff4b4b', '#ffffff'];
+      for (let i = 0; i < 42; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + '%';
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+        c.style.animationDelay = (Math.random() * 0.4) + 's';
+        c.style.transform = `rotate(${Math.random() * 360}deg)`;
+        ov.appendChild(c);
+      }
+      ov.classList.add('show');
+    }
+
+    document.getElementById('winNextBtn').onclick = () => {
+      playClick();
+      document.getElementById('winOverlay').classList.remove('show');
+      if (winCallback) { const fn = winCallback; winCallback = null; fn(); }
+    };
 
     // === ПРОГРЕСС ===
     let xp = Number(localStorage.getItem('ll_xp') || 0);
@@ -488,7 +626,7 @@
         wrap.querySelector('button').onclick = () => {
           playClick();
           if (l.infinite) startInfinite();
-          else if (l.circuit) openCircuit();
+          else if (l.circuit) openCircuit(false);
           else startQuiz(l);
         };
         pathEl.appendChild(wrap);
@@ -503,6 +641,7 @@
 
     function goHome() {
       playClick();
+      inInfiniteChain = false;
       hideAll();
       document.getElementById('homeScreen').style.display = 'block';
       document.getElementById('bottomNav').style.display = 'flex';
@@ -514,6 +653,7 @@
 
     // === ОБЫЧНЫЙ УРОК ===
     function startQuiz(l) {
+      inInfiniteChain = false;
       hideAll();
       document.getElementById('bottomNav').style.display = 'none';
       document.getElementById('lessonScreen').style.display = 'block';
@@ -543,14 +683,12 @@
       document.getElementById('checkBtn').onclick = () => {
         if (chosen === -1) return;
         if (chosen === l.ans) {
-          playWin();
           document.getElementById('progressFill').style.width = '100%';
-          fb.className = 'feedback ok'; fb.textContent = 'Отлично! +15 XP';
           if (!done.includes(l.id)) { done.push(l.id); localStorage.setItem('ll_done', JSON.stringify(done)); }
           xp += 15; streak += 1;
           localStorage.setItem('ll_xp', xp); localStorage.setItem('ll_streak', streak);
           updateHeader();
-          setTimeout(goHome, 900);
+          showCelebration('МОЛОДЕЦ!', 'Урок пройден!', '+15 XP', 'К УРОВНЯМ', goHome);
         } else {
           playBad();
           fb.className = 'feedback bad'; fb.textContent = 'Неверно — вспомни порядок: ¬ → ( ) → & → ∨';
@@ -576,19 +714,21 @@
       try { const res = parseOr(); return i === s.length ? res : null; } catch (e) { return null; }
     }
 
-    // === БЕСКОНЕЧНЫЙ РЕЖИМ (БЕЗ ПОВТОРОВ) ===
+    // === БЕСКОНЕЧНЫЙ РЕЖИМ: ШАГ 1 ТАБЛИЦА → ШАГ 2 СХЕМА ===
     const pool = ['¬(A∨B)&C', 'A∨B&¬C', '(A∨¬B)&C', '¬A&(B∨C)', '¬(A&B)∨C'];
     let infExpr = '', infCols = [], focusedCol = 0;
+    let inInfiniteChain = false;
 
     function startInfinite() {
       const choices = pool.filter(x => x !== infExpr);
       infExpr = choices[Math.floor(Math.random() * choices.length)];
       infCols = [{ title: '', vals: Array(8).fill(0) }];
       focusedCol = 0;
+      inInfiniteChain = true;
       hideAll();
       document.getElementById('bottomNav').style.display = 'none';
       document.getElementById('lessonScreen').style.display = 'block';
-      document.getElementById('progressFill').style.width = '50%';
+      document.getElementById('progressFill').style.width = '30%';
       const fb = document.getElementById('feedbackEl');
       fb.className = 'feedback'; fb.textContent = '';
       renderInfinite();
@@ -601,7 +741,8 @@
       for (let a = 0; a <= 1; a++) for (let b = 0; b <= 1; b++) for (let c = 0; c <= 1; c++) rows.push({ A: a, B: b, C: c });
 
       document.getElementById('lessonBody').innerHTML = `
-        <h2 class="lesson-title">♾️ Таблица с нуля</h2>
+        <div class="stage-badge">♾️ Шаг 1 из 2 • Таблица истинности</div>
+        <h2 class="lesson-title">Заполни таблицу</h2>
         <div class="expr-box">${infExpr}</div>
         <div class="kbd">
           ${['A','B','C','¬','&','∨','(',')'].map(k=>`<button onclick="insSym('${k}')">${k}</button>`).join('')}
@@ -659,11 +800,14 @@
         });
       });
       if (!errs.size && hasTarget) {
-        playWin(); xp += 25; streak += 1;
-        localStorage.setItem('ll_xp', xp); localStorage.setItem('ll_streak', streak);
+        playStep();
+        xp += 20;
+        localStorage.setItem('ll_xp', xp);
         updateHeader();
-        fb.className = 'feedback ok'; fb.textContent = 'Идеально! +25 XP — загружаю следующую задачу…';
-        setTimeout(startInfinite, 1100);
+        document.getElementById('progressFill').style.width = '55%';
+        fb.className = 'feedback ok';
+        fb.textContent = 'Таблица верна! +20 XP — теперь собираем схему!';
+        setTimeout(() => openCircuit(true, infExpr), 950);
       } else {
         playBad();
         fb.className = 'feedback bad';
@@ -675,24 +819,39 @@
     // === КОНСТРУКТОР ЛОГИЧЕСКИХ СХЕМ ===
     const circuitTasks = ['A&B', 'A∨B', '¬A', '¬(A&B)', '(A∨B)&C'];
     let cTaskIdx = 0;
+    let activeCircuitExpr = '';
     let sim = { A: 0, B: 0, C: 0 };
     let nodes = [], wires = [], selectedNode = null, nextGateId = 1;
 
-    function openCircuit() {
-      playClick();
+    function openCircuit(fromInfinite = false, customExpr = null) {
+      if (!fromInfinite) playClick();
+      inInfiniteChain = Boolean(fromInfinite);
       hideAll();
       document.getElementById('circuitScreen').style.display = 'block';
-      document.getElementById('bottomNav').style.display = 'flex';
-      if (!nodes.length) initCircuitBoard();
-      document.getElementById('circuitTarget').textContent = 'Цель: F = ' + circuitTasks[cTaskIdx];
+      document.getElementById('bottomNav').style.display = inInfiniteChain ? 'none' : 'flex';
+      document.getElementById('circuitProgTrack').style.display = inInfiniteChain ? 'block' : 'none';
+      document.getElementById('circuitHeaderLabel').style.display = inInfiniteChain ? 'none' : 'block';
+      document.getElementById('nextCircuitBtn').style.display = inInfiniteChain ? 'none' : 'block';
+      document.getElementById('circuitProgFill').style.width = '75%';
+      document.getElementById('circuitStageBadge').innerHTML = inInfiniteChain
+        ? '<div class="stage-badge">♾️ Шаг 2 из 2 • Собери схему</div>'
+        : '';
+
+      activeCircuitExpr = customExpr || circuitTasks[cTaskIdx];
+      document.getElementById('circuitTarget').textContent = 'Цель: F = ' + activeCircuitExpr;
+      document.getElementById('circuitFeedback').className = 'feedback';
+      initCircuitBoard();
       renderBoard();
     }
 
     function nextCircuitTask() {
       playClick();
       cTaskIdx = (cTaskIdx + 1) % circuitTasks.length;
-      document.getElementById('circuitTarget').textContent = 'Цель: F = ' + circuitTasks[cTaskIdx];
+      activeCircuitExpr = circuitTasks[cTaskIdx];
+      document.getElementById('circuitTarget').textContent = 'Цель: F = ' + activeCircuitExpr;
       document.getElementById('circuitFeedback').className = 'feedback';
+      initCircuitBoard();
+      renderBoard();
     }
 
     function initCircuitBoard() {
@@ -704,6 +863,7 @@
       ];
       wires = [];
       selectedNode = null;
+      nextGateId = 1;
     }
 
     function addGate(type) {
@@ -778,19 +938,39 @@
     }
 
     function checkCircuit() {
-      const target = circuitTasks[cTaskIdx];
+      const target = activeCircuitExpr;
       const fb = document.getElementById('circuitFeedback');
       const ok = [0,1].every(a => [0,1].every(b => [0,1].every(c =>
         evalNode('F', { A: a, B: b, C: c }) === evalExpr(target, { A: a, B: b, C: c })
       )));
       if (ok) {
-        playWin(); xp += 25; streak += 1;
-        localStorage.setItem('ll_xp', xp); localStorage.setItem('ll_streak', streak);
+        xp += inInfiniteChain ? 30 : 25;
+        streak += 1;
+        localStorage.setItem('ll_xp', xp);
+        localStorage.setItem('ll_streak', streak);
         updateHeader();
-        fb.className = 'feedback ok'; fb.textContent = `Схема верна для F = ${target}! +25 XP`;
+        document.getElementById('circuitProgFill').style.width = '100%';
+        if (inInfiniteChain) {
+          showCelebration(
+            'МОЛОДЕЦ! 🔥',
+            `Таблица и схема для ${target} собраны идеально!`,
+            '+50 XP всего',
+            'СЛЕДУЮЩАЯ ЗАДАЧА',
+            startInfinite
+          );
+        } else {
+          showCelebration(
+            'МОЛОДЕЦ!',
+            `Схема верна для F = ${target}!`,
+            '+25 XP',
+            'ДРУГАЯ СХЕМА',
+            nextCircuitTask
+          );
+        }
       } else {
         playBad();
-        fb.className = 'feedback bad'; fb.textContent = `Пока не совпадает с ${target}. Проверь соединения к выходу F.`;
+        fb.className = 'feedback bad';
+        fb.textContent = `Пока не совпадает с ${target}. Проверь соединения к выходу F.`;
       }
     }
 
